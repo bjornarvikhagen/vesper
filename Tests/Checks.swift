@@ -12,7 +12,7 @@ final class Checks {
     init(output: URL) { self.output = output }
 
     func run() {
-        DispatchQueue.main.asyncAfter(deadline:.now()+40) { print("Timed out"); exit(1) }
+        DispatchQueue.main.asyncAfter(deadline:.now()+75) { print("Timed out"); exit(1) }
         try! FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
         for item in groups.flatMap({$0.items}) where !["quit","pictures"].contains(item.id) {
             print(item.name, item.application?.path ?? "missing")
@@ -30,6 +30,8 @@ final class Checks {
         try! prefs.save(to:file)
         prefs = Preferences.load(from:file)
         precondition(prefs.style.zoom == nil && prefs.home == "Apps")
+        precondition(prefs.live.today)
+        prefs.live.today = false
         prefs.style.zoom = 0.65
         for group in prefs.groups where group.name != "Music" {
             prefs.setVisible(false,category:group.name)
@@ -78,15 +80,15 @@ final class Checks {
                         guard result as? Bool == true else { print("Custom layout failed",error as Any); exit(1) }
                         self.capture("Custom") {
                             self.desktop.close()
-                            self.checkWindow()
+                            self.checkLive()
                         }
                     }
             }
         }
     }
 
-    @MainActor func checkWindow(wallpaper:Bool = false) {
-        let view = SettingsView(draft:Preferences(),selected:"Apps",wallpaper:wallpaper,cancel:{},save:{ _ in })
+    @MainActor func checkWindow(tab:Int = 0) {
+        let view = SettingsView(draft:Preferences(),selected:"Apps",tab:tab,cancel:{},save:{ _ in })
         let controller = NSHostingController(rootView:view)
         let window = NSWindow(contentViewController:controller)
         window.isReleasedWhenClosed = false
@@ -97,11 +99,11 @@ final class Checks {
             let bitmap = content.bitmapImageRepForCachingDisplay(in:content.bounds)!
             content.cacheDisplay(in:content.bounds,to:bitmap)
             let png = bitmap.representation(using:.png,properties:[:])!
-            let name = wallpaper ? "Wallpaper" : "Settings"
+            let name = ["Settings","Wallpaper","Live"][tab]
             try! png.write(to:self.output.appendingPathComponent(name + ".png"))
-            if !wallpaper {
+            if tab != 1 {
                 window.close()
-                self.checkWindow(wallpaper:true)
+                self.checkWindow(tab:tab == 0 ? 2 : 1)
                 return
             }
             func preview(_ view:NSView) -> WKWebView? {
@@ -122,7 +124,9 @@ final class Checks {
             print("Checks passed"); exit(0) }
         let (width,height) = sizes.removeFirst()
         let frame = NSRect(x:0,y:0,width:width,height:height)
-        desktop = Desktop(frame:frame,preferences:Preferences(),testing:true)
+        var prefs = Preferences()
+        prefs.live.today = false
+        desktop = Desktop(frame:frame,preferences:prefs,testing:true)
         desktop.ready = { [self] in
             DispatchQueue.main.asyncAfter(deadline:.now()+0.5) { self.capture("Photo-\(width)") {
                 self.testPanel()
@@ -232,6 +236,90 @@ final class Checks {
             DispatchQueue.main.asyncAfter(deadline:.now()+0.35) {
                 self.capture("Music-\(Int(self.desktop.web.bounds.width))") {
                     self.checkZoom()
+                }
+            }
+        }
+    }
+}
+
+extension Checks {
+    func checkLive() {
+        // Fix the fixture's local time so it is night in Oslo on every test machine.
+        let zone = NSTimeZone.default
+        NSTimeZone.default = TimeZone(identifier:"Europe/Oslo")!
+        defer { NSTimeZone.default = zone }
+        let now = formatter("yyyyMMdd'T'HHmmss").date(from:"20261214T173000")!
+        let events = meetings(from:"""
+        BEGIN:VCALENDAR
+        BEGIN:VEVENT
+        UID:test
+        SUMMARY:Planning <test>
+        DTSTART:20261212T180000
+        DTEND:20261212T183000
+        RRULE:FREQ=DAILY;COUNT=3
+        EXDATE:20261213T180000
+        END:VEVENT
+        END:VCALENDAR
+        """,in:DateInterval(start:now.addingTimeInterval(-86400),duration:172800))
+        precondition(events.count == 1 && events[0].start.timeIntervalSince(now) == 1800)
+        let weather = Weather(tempC:-2,feelsC:-4,desc:"Light snow",category:"snow",area:"Oslo",lat:59.91,lon:10.75)
+        var today = Today(options:LiveOptions(),weather:weather,kp:6,schedule:events)
+        today.options.titles = false
+        let masked = today.snapshot(at:now,battery:82)
+        precondition(!String(describing:masked).contains("Planning"))
+        precondition(masked["aurora"] as? Bool == true && masked["phase"] as? String == "night")
+        today.options.titles = true
+        let live = today.snapshot(at:now,battery:82)
+        precondition(calendarSource("http://example.com/feed") == nil)
+        for id in [Playback.spotify,Playback.apple] where NSWorkspace.shared.urlForApplication(withBundleIdentifier:id) != nil {
+            let art = id == Playback.apple ? "return raw data of artwork 1 of current track" : "return artwork url of current track"
+            for cmd in [Playback.query,art] + Playback.commands.values {
+                var error: NSDictionary?
+                if Playback.script(id,cmd)?.compileAndReturnError(&error) != true {
+                    print("AppleScript compile failure",id,cmd,error as Any); exit(1)
+                }
+            }
+        }
+        let cover = Playback.cover(try! Data(contentsOf:Bundle.main.url(forResource:"Vesper",withExtension:"icns")!))!
+        desktop = Desktop(frame:NSRect(x:0,y:0,width:1440,height:900),preferences:Preferences(),testing:true)
+        var commands = [String]()
+        desktop.media = { commands.append($0) }
+        desktop.ready = { [self] in
+            desktop.call("updateLive",live)
+            desktop.call("nowPlaying",["title":"Duvet","artist":"bôa","playing":true,"position":91,"duration":203,"art":cover])
+            desktop.web.evaluateJavaScript("""
+                (() => {
+                  category(8);
+                  for (const key of ['previous','toggle','next']) choose(key);
+                  return $('.category.current').textContent === 'Today' && $('#status').children.length === 4 &&
+                    $('.entry.current .title').textContent.includes('Oslo') && $('#list').textContent.includes('30 min') &&
+                    $('#particles').children.length > 0 && $('#sky').classList.contains('aurora');
+                })()
+                """) { [self] result,error in
+                guard result as? Bool == true, commands == ["previous","toggle","next"], desktop.hits.count == 16
+                else { print("Live status failure",result as Any,error as Any,commands,desktop.hits.count); exit(1) }
+                capture("Today") {
+                    self.desktop.web.evaluateJavaScript("""
+                        navigate('down'); navigate('enter');
+                        !$('#detail').hidden && $('#lines').textContent.includes('Planning <test>') && !$('#lines test')
+                        """) { result,error in
+                        guard result as? Bool == true, self.desktop.hits["back"] != nil, self.desktop.hits["entry0"] == nil
+                        else { print("Detail failure",error as Any); exit(1) }
+                        self.capture("Schedule") { self.checkAmbient() }
+                    }
+                }
+            }
+        }
+    }
+
+    func checkAmbient() {
+        desktop.web.evaluateJavaScript("navigate('escape'); setAmbient(true); $('#detail').hidden && getComputedStyle($('main')).opacity === '0'") { [self] result,error in
+            guard result as? Bool == true, desktop.hits.isEmpty else { print("Idle failure",error as Any); exit(1) }
+            capture("Ambient") {
+                self.desktop.web.evaluateJavaScript("setAmbient(false); nowPlaying({}); updateLive({}); $('#player').hidden && !$('#status').children.length") { result,error in
+                    guard result as? Bool == true, self.desktop.hits.count == 13 else { print("Wake failure",error as Any); exit(1) }
+                    self.desktop.close()
+                    self.checkWindow()
                 }
             }
         }

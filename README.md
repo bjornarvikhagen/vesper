@@ -34,6 +34,18 @@ Open **Vesper Settings…** from the menu bar, the Settings category, or with **
 
 Settings and a local copy of your wallpaper are saved in `~/Library/Application Support/Vesper/Settings.plist`, so moving or deleting the original image won't break anything.
 
+## Live desktop
+
+**Settings → Live** lets you switch each feature on or off.
+
+- Pick which of the clock, date, battery and temperature appear at the top right. Macs without a battery omit that indicator.
+- Open **Today** and select a row for weather, today's schedule, the next meeting or sunrise and sunset. Use the arrows to page through meetings and **Esc** to go back. Hide meeting titles to show “Busy” instead.
+- Tint the waves according to the sun's position, show rain or snow and add an aurora at night when the forecast is strong. The aurora is an estimate based on latitude and predicted geomagnetic activity.
+- **Ambient mode** fades out the menu and playback controls after 60 seconds by default. Set a delay between 15 seconds and 5 minutes. Moving the mouse or pressing a key brings the menu back.
+- **Now Playing** shows the track, artwork when available and transport controls for an open Spotify or Music app. Allow Automation when macOS asks. You can change access in System Settings → Privacy & Security → Automation.
+
+Weather uses wttr.in for city search or IP-based location, MET Norway for local forecasts and NOAA for the aurora forecast. Spotify artwork comes from Spotify's image service. For meetings, supply a private HTTPS calendar subscription URL in Live settings or use the existing feed if detected. The URL is sensitive. Vesper stores a custom link in the local settings file and caches weather and calendar data in `~/Library/Application Support/Vesper/Cache`. Turning off meetings stops calendar refreshes. Cached data can appear while offline.
+
 ## Development
 
 Vesper is written in Swift with AppKit and a local WebKit view. Building requires macOS 14+ and Xcode Command Line Tools.

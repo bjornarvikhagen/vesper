@@ -57,6 +57,7 @@ final class Desktop: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     let preferences: Preferences
     var openSettings: ((String) -> Void)?
     let testing: Bool
+    var media: ((String) -> Void)?
     var ready: (() -> Void)?
     var onLaunch: ((String) -> Void)?
     private(set) var hits: [String:NSWindow] = [:]
@@ -108,7 +109,7 @@ final class Desktop: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         }
     }
 
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { loaded = false; webView.reload() }
 
     // The menu only receives bundled files. External apps and Arc's site are
     // opened through the fixed catalog, never through a web-supplied URL.
@@ -171,6 +172,8 @@ final class Desktop: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
                 if !testing { window.orderFrontRegardless(); visibilityChanged() }
                 ready?()
             }
+        } else if let command = body["media"] as? String {
+            media?(command)
         } else if let id = body["launch"] as? String,
                   let item = groups.flatMap({ $0.items }).first(where: { $0.id == id }) {
             if testing { onLaunch?(id) }

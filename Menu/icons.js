@@ -1,5 +1,10 @@
 // All glyphs share a 130 x 116 box, with a pearly edge and a lavender reflection.
 const glyphs = {
+  sun: '<circle cx="65" cy="58" r="27"/><path stroke-linecap="round" d="M65 9v11m0 76v11M16 58h11m76 0h11M30 23l8 8m54 54 8 8M30 93l8-8m54-54 8-8"/>',
+  cloud: '<path d="M36 88a21 21 0 1 1 1-42 31 31 0 0 1 61 6 18 18 0 0 1-1 36Z"/>',
+  calendar: '<rect x="24" y="25" width="82" height="71" rx="7"/><path stroke-linecap="round" d="M24 45h82M44 17v16m42-16v16M41 62h6m15 0h6m15 0h6M41 78h6m15 0h6"/>',
+  clock: '<circle cx="65" cy="58" r="40"/><path stroke-linecap="round" d="M65 32v27l18 10"/>',
+  sunset: '<path stroke-linecap="round" d="M14 72h102M36 72a29 29 0 1 1 58 0M65 18v10M27 34l7 7m62 0 7-7M31 85h68M48 97h34"/>',
   video: '<path d="M7 19v78M31 19v78M99 19v78M123 19v78M7 30h24m0 3h68m0-3h24M7 49h24m68 0h24M7 68h24m68 0h24M7 87h24m0-4h68m0 4h24"/>',
   photo: '<path fill-rule="evenodd" d="M20 34Q10 34 10 45V88Q10 99 21 99H109Q120 99 120 88V45Q120 34 110 34H95Q88 34 86 25Q84 15 75 15H55Q46 15 44 25Q42 34 35 34ZM93 67a28 27 0 1 1-56 0 28 27 0 1 1 56 0M76 67a11 11 0 1 1-22 0 11 11 0 1 1 22 0"/>',
   music: '<path d="M44 17Q44 13 49 15Q76 25 100 14Q104 13 104 18V87C104 103 75 105 78 92Q80 81 99 80V26Q75 35 49 26V87C49 103 20 105 23 92Q25 81 44 80Z"/>',
@@ -22,7 +27,7 @@ const glyphs = {
   sparkle: '<path d="M60 13Q64 53 100 58Q64 63 60 103Q56 63 20 58Q56 53 60 13M96 12Q98 29 114 31Q98 33 96 50Q94 33 78 31Q94 29 96 12"/>',
   orb: '<circle cx="65" cy="58" r="42" fill="url(#blue)" stroke="#b5b7dc"/><g transform="rotate(-18 65 58)" stroke="url(#metal)" stroke-width="8" fill="none"><ellipse cx="65" cy="58" rx="19" ry="39"/><ellipse cx="65" cy="58" rx="39" ry="17"/><path d="M32 36Q68 47 88 90M32 80Q53 40 98 38"/></g><circle cx="65" cy="58" r="41" fill="url(#shine)" stroke="none"/>'
 };
-const outline = new Set(['video','web','pictures','terminal','compass','arc','tools','sound','power']);
+const outline = new Set(['sun','cloud','calendar','clock','sunset','video','web','pictures','terminal','compass','arc','tools','sound','power']);
 const defs = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="pearl" x1="25%" y1="-10%" x2="65%" y2="110%">
 <stop stop-color="#fff"/><stop offset=".25" stop-color="#fbfaff"/><stop offset=".48" stop-color="#d6d0ff"/>

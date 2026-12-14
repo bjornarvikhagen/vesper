@@ -3,6 +3,7 @@ import SwiftUI
 import Carbon.HIToolbox
 
 final class Vesper: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    private var live: LiveController?
     var desktops: [Desktop] = []
     var status: NSStatusItem!
     var hotKey: EventHotKeyRef?
@@ -44,6 +45,7 @@ final class Vesper: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc func show() {
+        live?.wake()
         let desktop = desktops.first { $0.window.frame.contains(NSEvent.mouseLocation) } ?? desktops.first
         for other in desktops where other !== desktop { other.dismiss() }
         desktop?.show()
@@ -84,11 +86,19 @@ final class Vesper: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func rebuild() {
         desktops.forEach { $0.close() }
+        let controller = LiveController(options:preferences.live)
+        live = controller
+        controller.send = { [weak self] name,value in self?.desktops.forEach { $0.call(name,value) } }
         desktops = NSScreen.screens.map {
             let desktop = Desktop(frame:$0.frame,preferences:preferences)
             desktop.openSettings = { [weak self] category in self?.showSettings(category) }
+            desktop.ready = { [weak controller, weak desktop] in
+                if let desktop { controller?.sync(desktop) }
+            }
+            desktop.media = { [weak controller] in controller?.control($0) }
             return desktop
         }
+        controller.start()
     }
 
     func applicationDidChangeScreenParameters(_ notification: Notification) {

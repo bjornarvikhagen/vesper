@@ -11,7 +11,22 @@ struct Appearance: Codable, Equatable {
     var zoom: Double? // nil fits the menu to each display, including older layouts
 }
 
+struct LiveOptions: Codable {
+    var weather = true, battery = true, date = true, clock = true
+    var atmosphere = true, precipitation = true, aurora = true
+    var today = true, meetings = true, titles = true
+    var ambient = true, idleSeconds = 60.0, playing = true
+    var city = "", feed = ""
+}
+
 struct Preferences: Codable {
+    // Optional for saved layouts from before the Live tab.
+    private var liveOptions: LiveOptions?
+    var live: LiveOptions {
+        get { liveOptions ?? LiveOptions() }
+        set { liveOptions = newValue }
+    }
+
     var groups = catalog()
     var home = "Photo"
     var style = Appearance()
@@ -94,7 +109,7 @@ struct Preferences: Codable {
     // Keep settings and quit reachable even after the last app has been removed.
     var menu: [Group] {
         let originals = Dictionary(uniqueKeysWithValues:catalog().flatMap(\.items).map { ($0.id,$0) })
-        return visibleGroups.map { group in
+        var menu = visibleGroups.map { group in
             var result = group
             result.items = group.items.map { item in
                 guard let original = originals[item.id] else { return item }
@@ -108,6 +123,14 @@ struct Preferences: Codable {
             }
             return result
         }
+        if live.today {
+            var rows = [Item("Weather","cloud","today.weather","Checking conditions…"),
+                        Item("Today","calendar","today.date","Local date")]
+            if live.meetings { rows.append(Item("Next meeting","clock","today.next","Checking schedule…")) }
+            rows.append(Item("Sunset","sunset","today.sun","Local daylight"))
+            menu.append(Group("Today","sun",rows))
+        }
+        return menu
     }
 
     static func wallpaper(at url: URL) throws -> Data {

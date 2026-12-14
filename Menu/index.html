@@ -3,19 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' vesper:; style-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' vesper: data:; style-src 'self' 'unsafe-inline'">
 <title>Vesper</title>
 <link href="menu.css" rel="stylesheet">
 </head>
 <body>
 <div id="portrait"></div>
 <div id="light" aria-hidden="true"></div>
+<div id="sky" aria-hidden="true"></div>
+<div id="particles" aria-hidden="true"></div>
+<header id="status"></header>
 <main>
   <nav id="rail" aria-label="Categories"></nav>
   <div id="list" role="group" aria-label="Applications"></div>
 </main>
+<aside id="player" hidden>
+  <div id="cover"><img alt="" hidden></div>
+  <div id="song"><strong></strong><span></span><div id="progress"><i></i></div></div>
+  <button data-key="previous" aria-label="Previous track"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5z M19 5v14L8 12z"/></svg></button>
+  <button data-key="toggle" aria-label="Play"><svg viewBox="0 0 24 24"><path/></svg></button>
+  <button data-key="next" aria-label="Next track"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2z M5 5v14l11-7z"/></svg></button>
+</aside>
+<section id="detail" hidden>
+  <h1></h1><div id="lines"></div>
+  <footer><button data-key="back">‹  Back</button><span></span>
+    <button data-key="earlier">Previous</button><button data-key="later">Next</button>
+  </footer>
+</section>
 <output aria-live="polite"></output>
 <script src="icons.js"></script>
 <script src="menu.js"></script>
+<script src="live.js"></script>
 </body>
 </html>

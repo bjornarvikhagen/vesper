@@ -72,7 +72,7 @@ function layout(reset=false) {
   const pivot = [innerWidth*.203,innerHeight*(auto ? .195 : .225)];
   const depth = auto ? 218 : 237;
   const pitch = auto ? 166 : 192;
-  const available = innerHeight*.92 - pivot[1];
+  const available = innerHeight*($("#player").hidden ? .92 : .81) - pivot[1];
   const longest = Math.max(...groups.map(group => group.items.length));
   const fit = available / (base * (depth + (longest-1)*pitch + 66));
   const scale = base * Math.max(.4, Math.min(1.25,zoom ?? Math.min(1,fit)));
@@ -126,7 +126,7 @@ function layout(reset=false) {
     position(el,0,depth + slot*pitch,slot>=0 && slot<capacity,i===row);
   });
   main.style.visibility = '';
-  post({targets});
+  post({targets:liveTargets(targets)});
 }
 function category(i) {
   if (selected===i) return;
@@ -145,9 +145,10 @@ function move(n) {
   layout();
 }
 function hover(key) {
-  for (const el of [...columns,...entries]) el.classList.toggle('over',el.dataset.key===key);
+  for (const el of document.querySelectorAll("button[data-key]")) el.classList.toggle('over',el.dataset.key===key);
 }
 function choose(key) {
+  if (liveChoice(key)) return;
   const index = columns.findIndex(el => el.dataset.key===key);
   if (index>=0) return category(index);
   const item = entries.findIndex(el => el.dataset.key===key);
@@ -156,9 +157,12 @@ function choose(key) {
   const button = entries[row];
   button.classList.add('pressed');
   setTimeout(()=>button.classList.remove('pressed'),250);
+  const id = groups[selected].items[row].id;
+  if (id.startsWith('today.')) return showDetail(id.slice(6));
   post({launch:groups[selected].items[row].id,category:groups[selected].name});
 }
 function navigate(key) {
+  if (liveNavigation(key)) return;
   switch(key) {
     case 'left': category(wrap(selected-1)); break;
     case 'right': category(wrap(selected+1)); break;

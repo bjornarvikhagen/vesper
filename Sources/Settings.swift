@@ -10,7 +10,7 @@ private let symbols = [
 struct SettingsView: View {
     @State var draft: Preferences
     @State var selected: String
-    @State var wallpaper = false
+    @State var tab = 0
     @State private var imageVersion = UUID()
     @State private var restore = false
     @State private var issue: String?
@@ -22,25 +22,30 @@ struct SettingsView: View {
 
     var body: some View {
         VStack(spacing:0) {
-            Picker("Settings",selection:$wallpaper) {
-                Text("Menu").tag(false)
-                Text("Appearance").tag(true)
-            }.pickerStyle(.segmented).labelsHidden().frame(width:295).padding(.vertical,15)
+            Picker("Settings",selection:$tab) {
+                Text("Menu").tag(0)
+                Text("Appearance").tag(1)
+                Text("Live").tag(2)
+            }.pickerStyle(.segmented).labelsHidden().frame(width:350).padding(.vertical,15)
             Divider()
-            if wallpaper { artwork } else { editor }
+            if tab == 2 { LiveSettings(options:$draft.live) } else if tab == 1 { artwork } else { editor }
             Divider()
             HStack {
                 Button("Restore Defaults…") { restore = true }
                 Spacer()
                 Button("Cancel",action:cancel).keyboardShortcut(.cancelAction)
                 Button("Save Changes") {
+                    if !draft.live.feed.isEmpty && calendarSource(draft.live.feed) == nil {
+                        issue = "Use an HTTPS calendar link in Live settings."
+                        return
+                    }
                     do { try save(draft) } catch { issue = error.localizedDescription }
                 }.keyboardShortcut(.defaultAction)
             }.padding(.horizontal,20).padding(.vertical,15)
         }
         .frame(width:780,height:580)
         .background(Color(nsColor:.windowBackgroundColor))
-        .alert("Restore the original menu and wallpaper?",isPresented:$restore) {
+        .alert("Restore the original menu, wallpaper and live settings?",isPresented:$restore) {
             Button("Restore Defaults") {
                 draft = Preferences()
                 selected = "Apps"
@@ -312,5 +317,55 @@ private struct MenuPreview: NSViewRepresentable {
             loaded = true
             webView.evaluateJavaScript("start(\(scriptJSON(draft.menu)),false,\(scriptJSON(draft.home)),\(scriptJSON(draft.style)),\(draft.image != nil))")
         }
+    }
+}
+
+private struct LiveSettings: View {
+    @Binding var options: LiveOptions
+
+    var body: some View {
+        Form {
+            Section("Status bar") {
+                HStack(spacing:24) {
+                    Toggle("Weather", isOn:$options.weather)
+                    Toggle("Battery", isOn:$options.battery)
+                    Toggle("Day and date", isOn:$options.date)
+                    Toggle("Clock", isOn:$options.clock)
+                }.toggleStyle(.checkbox)
+            }
+            Section("Desktop") {
+                Toggle("Ambient mode", isOn:$options.ambient)
+                if options.ambient {
+                    HStack {
+                        Slider(value:$options.idleSeconds, in:15...300, step:15) { Text("Fade menu after") }
+                        Text("\(Int(options.idleSeconds)) sec").monospacedDigit().frame(width:60)
+                    }
+                }
+                Toggle("Now Playing", isOn:$options.playing)
+                Text("Control Spotify and Apple Music when open. macOS may ask for Automation access.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Atmosphere") {
+                Toggle("Tint waves with the daylight", isOn:$options.atmosphere)
+                Toggle("Rain and snow", isOn:$options.precipitation)
+                Toggle("Aurora on active nights", isOn:$options.aurora)
+                TextField("Location", text:$options.city, prompt:Text("Automatic"))
+                Text("Enter a city or let wttr.in estimate it from your IP. Conditions from MET Norway and aurora forecasts from NOAA.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section("Today") {
+                Toggle("Show Today in the menu", isOn:$options.today)
+                if options.today {
+                    Toggle("Show meetings", isOn:$options.meetings)
+                    if options.meetings {
+                        Toggle("Show meeting titles", isOn:$options.titles)
+                        SecureField("Private calendar link", text:$options.feed,
+                            prompt:Text(calendarSource("") == nil ? "HTTPS link to an ICS feed" : "Existing calendar feed"))
+                        Text("The link and calendar cache stay on this Mac. Turn off meetings to stop syncing.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+            }
+        }.formStyle(.grouped)
     }
 }

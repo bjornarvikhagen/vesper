@@ -1,0 +1,20 @@
+# macOS and local build output
+.DS_Store
+/Crosswall.app/
+.build/
+DerivedData/
+*.dSYM/
+
+# Personal settings, local previews, and media
+/Settings.plist
+/Wallpaper.txt
+/Preview.png
+*.mov
+*.mp4
+*.mp3
+*.m4a
+.env
+.env.*
+/Fit.png
+/Menu/*.png
+/Menu/local.css

@@ -1,0 +1,86 @@
+* { box-sizing: border-box; -webkit-user-select:none; user-select:none }
+body {
+  margin:0; overflow:hidden; background:#4e4449; color:#fff;
+  font: 400 43px/1.12 "Avenir Next", Avenir, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+#portrait, #light, #light svg {position:absolute; inset:0; width:100%; height:100%}
+#portrait {
+  --default-photo:radial-gradient(ellipse at 79% 32%, #93769b 0%, #414b7f 35%, #202541 68%, #0e1022 100%);
+  --tint:linear-gradient(100deg, rgba(84,79,92,.21), rgba(102,94,116,.13) 48%, rgba(107,95,116,.13));
+  background:linear-gradient(rgba(0,0,0,var(--dim,0)),rgba(0,0,0,var(--dim,0))),
+    var(--tint),var(--photo,var(--default-photo)) var(--crop,61% 36% / cover) no-repeat #191721;
+}
+#portrait.custom {--tint:linear-gradient(transparent,transparent)}
+#portrait.custom::after {display:none}
+.static-waves #light svg {animation:none}
+.icon img {width:100%;height:100%;object-fit:contain}
+.entry .name {max-width:var(--line)}
+.entry .title {display:block;overflow:hidden;text-overflow:ellipsis;padding:0 6px;margin:0 -6px;
+}
+#portrait::after {
+  content:""; position:absolute; inset:0;
+  background:repeating-linear-gradient(transparent 0,transparent 2px,#372e4110 3px,transparent 4px);
+  opacity:.6;
+}
+#light {pointer-events:none; overflow:hidden}
+#light svg {width:110%; left:-5%; animation:flow 14s ease-in-out infinite alternate}
+#light svg + svg {animation:flow 19s -8s ease-in-out infinite alternate-reverse}
+@keyframes flow {
+  from {transform:translate3d(-3%,-2%,0) scaleY(.97)}
+  to   {transform:translate3d(3%,3%,0) scaleY(1.06)}
+}
+main {position:absolute; transform-origin:0 0; width:0; height:0}
+button {
+  position:absolute; border:0; padding:0; background:none; color:inherit; font:inherit;
+  cursor:pointer; display:flex; align-items:center; justify-content:center; white-space:nowrap;
+  letter-spacing:1.6px; text-shadow:0 1.5px 2.5px #171222,0 0 5px #070313ad;
+  -webkit-text-stroke:0.8px #1e1724af; paint-order:fill stroke;
+  transition:transform .29s cubic-bezier(.17,.77,.23,1), opacity .18s ease;
+}
+button:focus {outline:none}
+button:focus-visible {outline:2px solid #ffffff90; outline-offset:6px; border-radius:8px}
+.icon {
+  display:block; flex:none; width:130px; height:116px;
+  transition:transform .25s, filter .22s;
+  filter:drop-shadow(0 2px 2px #30213eab) drop-shadow(0 0 2px #c7b5ff40);
+}
+.icon svg {display:block; width:100%; height:100%; overflow:visible}
+.category {width:var(--slot); height:160px; left:calc(var(--slot) / -2); top:-80px}
+.category .name {
+  position:absolute; top:141px;
+  opacity:0; transition:opacity .14s,transform .24s; transform:translateY(-8px);
+}
+.category.current .name {opacity:1; transform:translateY(0)}
+.category.current .icon {
+  transform:translateY(-12px) scale(1.28);
+  filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 9px #c5b5ff);
+}
+.category.over:not(.current) .icon {transform:scale(1.12)}
+button.over:not(.current) .icon, .entry.over .icon {filter:drop-shadow(0 0 6px #edeaff) drop-shadow(0 0 12px #c8beff80)}
+.entry {left:-65px; top:-64px; height:128px; justify-content:flex-start; min-width:510px}
+.entry .icon {transform:scale(.85)}
+.entry.current .icon {transform:scale(1)}
+.entry .name {margin-left:51px; text-align:left; position:relative}
+.entry.current .name {transform:translateY(-28px)}
+.entry small {
+  position:absolute; top:60px; left:0; width:var(--line); padding-top:11px;
+  font-size:31px; font-weight:inherit; letter-spacing:1.65px;
+  border-top:2.5px solid rgba(255,255,255,.94);
+  box-shadow:inset 0 3px 3px -3px #160e27;
+}
+.entry:not(.current) small {display:none}
+.entry.current {width:calc(var(--line) + 181px)}
+.entry.off,.category.off {opacity:0;pointer-events:none}
+button.pressed .icon {transform:scale(.87); filter:drop-shadow(0 0 20px white) brightness(1.3)}
+output {
+  position:fixed; bottom:10%; left:50%; transform:translateX(-50%);
+  font-size:clamp(15px,1.6vw,30px); text-shadow:0 1px 3px black;
+  opacity:0; transition:opacity .25s; pointer-events:none;
+}
+output.visible {opacity:1}
+.paused *, .paused #light svg {animation-play-state:paused}
+.still *, .still #light svg {animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce) {
+  *, #light svg {animation:none!important; transition:none!important}
+}

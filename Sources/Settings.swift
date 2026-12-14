@@ -50,7 +50,7 @@ struct SettingsView: View {
         } message: {
             Text("Save Changes will apply the reset to all displays. Your applications and original images will stay in place.")
         }
-        .alert("Crosswall",isPresented:Binding(get:{ issue != nil },set:{ if !$0 { issue = nil } })) {
+        .alert("Vesper",isPresented:Binding(get:{ issue != nil },set:{ if !$0 { issue = nil } })) {
             Button("OK") { issue = nil }
         } message: { Text(issue ?? "") }
     }
@@ -118,7 +118,7 @@ struct SettingsView: View {
                     Text("Hidden from the launcher. Check the box next to " + selected + " to show it again.")
                         .font(.callout).foregroundStyle(.secondary)
                 } else if selected == "Settings" {
-                    Text("Settings and Back to Daywall are also in the controller menu.")
+                    Text("You can also open Settings or quit Vesper from the controller menu.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 List {
@@ -142,7 +142,7 @@ struct SettingsView: View {
                     .font(.callout).foregroundStyle(.secondary)
                 Divider()
                 HStack {
-                    Text("Open Crosswall on")
+                    Text("Open Vesper on")
                     Spacer()
                     Picker("Starting category",selection:$draft.home) {
                         ForEach(draft.visibleGroups) { Text($0.name).tag($0.name) }
@@ -288,7 +288,7 @@ private struct MenuPreview: NSViewRepresentable {
     func makeNSView(context:Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
-        config.setURLSchemeHandler(MenuAssets(preferences:draft),forURLScheme:"crosswall")
+        config.setURLSchemeHandler(MenuAssets(preferences:draft),forURLScheme:"vesper")
         let view = WKWebView(frame:NSRect(x:0,y:0,width:536,height:269),configuration:config)
         view.navigationDelegate = context.coordinator
         view.loadFileURL(menuPage,allowingReadAccessTo:menuPage.deletingLastPathComponent())

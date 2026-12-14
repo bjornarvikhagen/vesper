@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 import Carbon.HIToolbox
 
-final class Crosswall: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class Vesper: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var desktops: [Desktop] = []
     var status: NSStatusItem!
     var hotKey: EventHotKeyRef?
@@ -19,14 +19,14 @@ final class Crosswall: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         preferences = Preferences.load()
         status = NSStatusBar.system.statusItem(withLength:NSStatusItem.squareLength)
-        status.button?.image = NSImage(systemSymbolName:"gamecontroller.fill",accessibilityDescription:"Crosswall")
-        status.button?.toolTip = "Crosswall"
+        status.button?.image = NSImage(systemSymbolName:"gamecontroller.fill",accessibilityDescription:"Vesper")
+        status.button?.toolTip = "Vesper"
         let menu = NSMenu()
-        let label = registerShortcut() ? "Show Crosswall     ⌃⌥Space" : "Show Crosswall"
+        let label = registerShortcut() ? "Show Vesper     ⌃⌥Space" : "Show Vesper"
         menu.addItem(withTitle:label, action:#selector(show), keyEquivalent:"").target = self
-        menu.addItem(withTitle:"Crosswall Settings…", action:#selector(settings), keyEquivalent:",").target = self
+        menu.addItem(withTitle:"Vesper Settings…", action:#selector(settings), keyEquivalent:",").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle:"Back to Daywall — Quit Crosswall", action:#selector(NSApplication.terminate(_:)), keyEquivalent:"q")
+        menu.addItem(withTitle:"Quit Vesper", action:#selector(NSApplication.terminate(_:)), keyEquivalent:"q")
         status.menu = menu
         rebuild()
         if args.contains("--settings") { settings() }
@@ -35,7 +35,7 @@ final class Crosswall: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func registerShortcut() -> Bool {
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),eventKind:UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _,_,_ in
-            (NSApp.delegate as? Crosswall)?.show()
+            (NSApp.delegate as? Vesper)?.show()
             return noErr
         },1,&spec,nil,nil)
         let identifier = EventHotKeyID(signature: 0x584d4243, id:1)
@@ -68,7 +68,7 @@ final class Crosswall: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.rebuild()
         })
         let window = NSWindow(contentViewController:NSHostingController(rootView:view))
-        window.title = "Crosswall Settings"
+        window.title = "Vesper Settings"
         window.styleMask = [.titled,.closable,.miniaturizable]
         window.isReleasedWhenClosed = false
         window.collectionBehavior = [.moveToActiveSpace,.fullScreenAuxiliary]
@@ -107,6 +107,6 @@ final class Crosswall: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)
-let delegate = Crosswall()
+let delegate = Vesper()
 app.delegate = delegate
 app.run()

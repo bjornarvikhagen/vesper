@@ -75,11 +75,11 @@ final class Desktop: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         window = DesktopWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
-        config.setURLSchemeHandler(MenuAssets(preferences:preferences),forURLScheme:"crosswall")
+        config.setURLSchemeHandler(MenuAssets(preferences:preferences),forURLScheme:"vesper")
         web = WKWebView(frame: NSRect(origin:.zero, size:frame.size), configuration:config)
         super.init()
         window.owner = self
-        window.title = "Crosswall"
+        window.title = "Vesper"
         window.isReleasedWhenClosed = false
         window.hasShadow = false
         window.collectionBehavior = [.canJoinAllSpaces,.stationary,.ignoresCycle,.fullScreenAuxiliary]
@@ -88,14 +88,14 @@ final class Desktop: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         window.ignoresMouseEvents = true
         window.contentView = web
         web.navigationDelegate = self
-        config.userContentController.add(self, name:"crosswall")
+        config.userContentController.add(self, name:"vesper")
         NotificationCenter.default.addObserver(self, selector:#selector(visibilityChanged),
             name:NSWindow.didChangeOcclusionStateNotification, object:window)
         web.loadFileURL(menuPage, allowingReadAccessTo:menuPage.deletingLastPathComponent())
     }
 
     func close() {
-        web.configuration.userContentController.removeScriptMessageHandler(forName:"crosswall")
+        web.configuration.userContentController.removeScriptMessageHandler(forName:"vesper")
         web.navigationDelegate = nil
         hits.values.forEach { $0.close() }
         window.close()
@@ -104,7 +104,7 @@ final class Desktop: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         let script = "start(\(scriptJSON(groups)),\(testing),\(scriptJSON(preferences.home)),\(scriptJSON(preferences.style)),\(preferences.image != nil))"
         web.evaluateJavaScript(script) { _, error in
-            if let error { NSLog("Crosswall: %@", error.localizedDescription) }
+            if let error { NSLog("Vesper: %@", error.localizedDescription) }
         }
     }
 

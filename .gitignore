@@ -1,6 +1,6 @@
 # macOS and local build output
 .DS_Store
-/Crosswall.app/
+/*.app/
 .build/
 DerivedData/
 *.dSYM/

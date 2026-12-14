@@ -69,4 +69,4 @@ for (key,size) in [("icp4",16),("icp5",32),("icp6",64),("ic07",128),("ic08",256)
     precondition(CGImageDestinationFinalize(dest))
     body.append(chunk(key,data as Data))
 }
-try chunk("icns",body).write(to:URL(fileURLWithPath:"Crosswall.icns"))
+try chunk("icns",body).write(to:URL(fileURLWithPath:"Vesper.icns"))

@@ -19,13 +19,31 @@ struct Preferences: Codable {
     var imageName: String?
 
     static let location = FileManager.default.homeDirectoryForCurrentUser
-        .appendingPathComponent("Library/Application Support/Crosswall/Settings.plist")
+        .appendingPathComponent("Library/Application Support/Vesper/Settings.plist")
 
-    static func load(from url: URL = location) -> Preferences {
-        guard let data = try? Data(contentsOf: url),
+    static func load() -> Preferences {
+        let previous = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support/Crosswall/Settings.plist")
+        return load(from:location, migratingFrom:previous)
+    }
+
+    static func load(from url: URL, migratingFrom previous: URL? = nil) -> Preferences {
+        // Never replace existing preferences, and leave the previous app's copy intact.
+        var source = url
+        if let previous, !FileManager.default.fileExists(atPath:url.path) { source = previous }
+        guard let data = try? Data(contentsOf: source),
               var value = try? PropertyListDecoder().decode(Self.self, from: data),
               value.groups.map(\.name).sorted() == catalog().map(\.name).sorted(),
               value.groups.contains(where: { $0.name == value.home }) else { return Self() }
+        if source != url {
+            do {
+                try FileManager.default.createDirectory(at:url.deletingLastPathComponent(),
+                    withIntermediateDirectories:true, attributes:[.posixPermissions:0o700])
+                try FileManager.default.copyItem(at:source,to:url)
+            } catch {
+                NSLog("Vesper could not copy previous preferences: %@",error.localizedDescription)
+            }
+        }
         if value.visibleGroups.isEmpty { value.groups[0].hidden = nil }
         if !value.visibleGroups.contains(where: { $0.name == value.home }) {
             value.home = value.visibleGroups[0].name
@@ -83,8 +101,8 @@ struct Preferences: Codable {
                 return Item(original.name, original.glyph, original.id, original.detail, path:item.path)
             }
             if group.name == "Settings" {
-                result.items.insert(Item("Crosswall Settings","tools","settings","Apps & Wallpaper"),at:0)
-                result.items.append(Item("Back to Daywall","power","quit","Quit Crosswall"))
+                result.items.insert(Item("Vesper Settings","tools","settings","Apps & Wallpaper"),at:0)
+                result.items.append(Item("Quit Vesper","power","quit","Return to Desktop"))
             } else if result.items.isEmpty {
                 result.items = [Item("Add Apps…","tools","settings","Customize " + group.name)]
             }

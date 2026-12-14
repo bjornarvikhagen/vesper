@@ -1,6 +1,6 @@
 'use strict';
 const $ = s => document.querySelector(s);
-const post = data => window.webkit?.messageHandlers?.crosswall?.postMessage(data);
+const post = data => window.webkit?.messageHandlers?.vesper?.postMessage(data);
 let groups, selected, row, previous, alertTimer, zoom;
 let columns = [], entries = [];
 const mod = (n, length) => (n % length + length) % length;
@@ -16,7 +16,7 @@ function makeButton(parent, type, {name, glyph, detail, id}, index) {
   if (glyph==='native') {
     const img = new Image();
     img.onload = () => el.firstElementChild.replaceChildren(img);
-    img.src = 'crosswall://icon/' + encodeURIComponent(id);
+    img.src = 'vesper://icon/' + encodeURIComponent(id);
   }
   const label = el.lastElementChild;
   if (type === 'entry') {
@@ -39,7 +39,7 @@ function makeButton(parent, type, {name, glyph, detail, id}, index) {
 function appearance(style, custom) {
   const portrait = $('#portrait');
   portrait.style.setProperty('--dim',style.dim);
-  if (custom) portrait.style.setProperty('--photo','url("crosswall://wallpaper/image.jpg")');
+  if (custom) portrait.style.setProperty('--photo','url("vesper://wallpaper/image.jpg")');
   else portrait.style.removeProperty('--photo');
   portrait.style.setProperty('--crop',style.fit ? 'center / contain' : custom ? 'center / cover' : '61% 36% / cover');
   portrait.classList.toggle('custom',custom);

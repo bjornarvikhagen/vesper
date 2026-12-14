@@ -53,11 +53,15 @@ final class Checks {
         prefs.groups.swapAt(3,6)
         prefs.home = "Music"
         prefs.groups[1].items = []
-        prefs.image = try! Preferences.wallpaper(at:Bundle.main.url(forResource:"Crosswall",withExtension:"icns")!)
+        prefs.image = try! Preferences.wallpaper(at:Bundle.main.url(forResource:"Vesper",withExtension:"icns")!)
         prefs.style = Appearance(fit:true,dim:0.45,waves:false,motion:false)
         let file = output.appendingPathComponent("test.plist")
         try! prefs.save(to:file)
-        let restored = Preferences.load(from:file)
+        let migrated = output.appendingPathComponent(UUID().uuidString).appendingPathComponent("Settings.plist")
+        let restored = Preferences.load(from:migrated, migratingFrom:file)
+        precondition(FileManager.default.contentsEqual(atPath:file.path,andPath:migrated.path))
+        try! Preferences().save(to:file)
+        precondition(Preferences.load(from:migrated,migratingFrom:file).home == "Music")
         precondition(restored.menu[6].items.first?.id == calculator.id && restored.image == prefs.image)
         precondition(restored.menu[1].items.first?.id == "settings" && restored.style == prefs.style)
         precondition(restored.menu[0].items.map(\.id) == ["settings","com.apple.systempreferences","quit"])
@@ -69,7 +73,7 @@ final class Checks {
                     document.querySelector('.entry.current .title').textContent === 'Calculator' &&
                     document.querySelector('.entry.current img')?.naturalWidth > 0 &&
                     document.querySelector('#light').hidden &&
-                    getComputedStyle(document.querySelector('#portrait')).backgroundImage.includes('crosswall://wallpaper')
+                    getComputedStyle(document.querySelector('#portrait')).backgroundImage.includes('vesper://wallpaper')
                     """) { result, error in
                         guard result as? Bool == true else { print("Custom layout failed",error as Any); exit(1) }
                         self.capture("Custom") {
